@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand Hygiene Moments Team Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* HOME PAGE */
+        .home-page {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .home-page h1 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .home-page .subtitle {
+            font-size: 1.3em;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .team-setup {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .team-input-box {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid #e0e0e0;
+        }
+
+        .team-input-box.team1 {
+            border-color: #4CAF50;
+        }
+
+        .team-input-box.team2 {
+            border-color: #2196F3;
+        }
+
+        .team-input-box h3 {
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .team-input-box.team1 h3 {
+            color: #4CAF50;
+        }
+
+        .team-input-box.team2 h3 {
+            color: #2196F3;
+        }
+
+        .team-input-box input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .start-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            border-radius: 30px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .start-button:hover {
+            background: #5568d3;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .start-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* GAME PAGE */
+        .game-page {
+            display: none;
+        }
+
+        .game-page.active {
+            display: block;
+        }
+
+        .game-header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .teams-scoreboard {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .team-score {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .team-score.team1 {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .team-score.team2 {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+        }
+
+        .team-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .team-points {
+            font-size: 3em;
+            font-weight: bold;
+        }
+
+        .turn-indicator {
+            text-align: center;
+            padding: 15px;
+            background: #fff3cd;
+            border: 3px solid #ffc107;
+            border-radius: 10px;
+        }
+
+        .turn-text {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .timer-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .question-counter {
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .timer {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .timer.warning {
+            color: #ff9800;
+            animation: pulse 1s infinite;
+        }
+
+        .timer.danger {
+            color: #f44336;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.5s;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .scenario-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+
+        .scenario-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+
+        .scenario-text {
+            font-size: 1.15em;
+            line-height: 1.7;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+
+        .moments-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 25px;
+            margin-bottom: 20px;
+        }
+
+        .moment-button {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 1.05em;
+        }
+
+        .moment-button:hover:not(.correct):not(.incorrect) {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .moment-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .moment-button.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            animation: correctPulse 0.5s;
+        }
+
+        .moment-button.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            animation: shake 0.5s;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 25px;
+            border-radius: 10px;
+            font-size: 1.05em;
+            line-height: 1.7;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .why-wrong {
+            background: rgba(0,0,0,0.05);
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .next-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .next-button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .next-button.show {
+            display: inline-block;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .home-button {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .home-button:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* WINNER PAGE */
+        .winner-page {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .winner-page.active {
+            display: block;
+        }
+
+        .trophy {
+            font-size: 8em;
+            margin: 20px 0;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .winner-announcement {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 30px 0;
+        }
+
+        .winner-team {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .winner-team.team1-wins {
+            color: #4CAF50;
+        }
+
+        .winner-team.team2-wins {
+            color: #2196F3;
+        }
+
+        .final-scores {
+            font-size: 1.5em;
+            color: #666;
+            margin: 30px 0;
+        }
+
+        .play-again-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 30px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+        }
+
+        .play-again-button:hover {
+            background: #218838;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.4);
+        }
+
+        .tie-announcement {
+            font-size: 3em;
+            font-weight: bold;
+            color: #ff9800;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HOME PAGE -->
+        <div class="home-page" id="homePage">
+            <h1>🧼 Hand Hygiene Moments</h1>
+            <h1>Team Challenge</h1>
+            <p class="subtitle">Test your knowledge of WHO's 5 Moments for Hand Hygiene<br>20 questions • 30 seconds per question</p>
+            
+            <div class="team-setup">
+                <div class="team-input-box team1">
+                    <h3>🟢 Team 1</h3>
+                    <input type="text" id="team1Name" placeholder="Enter Team 1 Name" maxlength="20">
+                </div>
+                <div class="team-input-box team2">
+                    <h3>🔵 Team 2</h3>
+                    <input type="text" id="team2Name" placeholder="Enter Team 2 Name" maxlength="20">
+                </div>
+            </div>
+
+            <button class="start-button" id="startButton" disabled>Start Challenge</button>
+            <p style="color: #999; margin-top: 15px; font-size: 0.9em;">Enter both team names to begin</p>
+        </div>
+
+        <!-- GAME PAGE -->
+        <div class="game-page" id="gamePage">
+            <div class="game-header">
+                <div class="teams-scoreboard">
+                    <div class="team-score team1">
+                        <div class="team-name" id="team1NameDisplay">Team 1</div>
+                        <div class="team-points" id="team1Score">0</div>
+                    </div>
+                    
+                    <div class="turn-indicator">
+                        <div class="turn-text" id="turnIndicator">Team 1's Turn</div>
+                    </div>
+                    
+                    <div class="team-score team2">
+                        <div class="team-name" id="team2NameDisplay">Team 2</div>
+                        <div class="team-points" id="team2Score">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timer-container">
+                <div class="question-counter" id="questionCounter">Question 1 of 20</div>
+                <div class="timer" id="timer">30</div>
+                <div class="question-counter">Time Remaining</div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="game-card">
+                <span class="scenario-number" id="scenarioNumber">Scenario 1</span>
+                
+                <div class="scenario-box">
+                    <div class="scenario-text" id="scenarioText"></div>
+                    <div class="question-text" id="questionText"></div>
+                </div>
+
+                <div class="moments-grid" id="momentsGrid"></div>
+
+                <div class="feedback" id="feedback">
+                    <div class="feedback-title" id="feedbackTitle"></div>
+                    <div id="feedbackText"></div>
+                </div>
+
+                <div class="control-buttons">
+                    <button class="next-button" id="nextButton">Next Question →</button>
+                    <button class="home-button" onclick="if(confirm('Are you sure? This will end the game.')) location.reload()">End Game</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- WINNER PAGE -->
+        <div class="winner-page" id="winnerPage">
+            <div class="trophy" id="trophyEmoji">🏆</div>
+            <div class="winner-announcement" id="winnerAnnouncement">Champion!</div>
+            <div class="winner-team" id="winnerTeamName"></div>
+            <div class="final-scores" id="finalScoreDisplay"></div>
+            <button class="play-again-button" onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const scenarios = [
+            {
+                text: "You walk into Room 302 to check on Mrs. Ahmed. She's sitting up in bed reading. You need to take her blood pressure and temperature.",
+                question: "At this exact moment, which hand hygiene moment applies?",
+                correct: 1,
+                explanation: "Moment 1 applies here. Even though you haven't touched Mrs. Ahmed yet, you're entering her patient zone with the intention of contact. Hand hygiene must happen NOW, before touching her for vital signs.",
+                wrongExplanation: "Moment 4 would only apply AFTER you've already touched the patient. Since you haven't touched her yet, this is Moment 1."
+            },
+            {
+                text: "You've just finished taking Mr. Ali's blood pressure by placing the cuff on his arm and using your stethoscope on his skin. The reading is complete.",
+                question: "You need to wash your hands. Which moment is this?",
+                correct: 4,
+                explanation: "Moment 4 is correct. You had direct physical contact with the patient (cuff on arm, stethoscope on skin). After touching a patient, Moment 4 requires hand hygiene to protect yourself and others from germs you may have picked up.",
+                wrongExplanation: "Moment 1 was before you touched the patient. Moment 5 would be if you only touched his belongings or surroundings without touching him."
+            },
+            {
+                text: "A patient vomited into a basin. You're wearing gloves and about to pick up the basin to empty it into the toilet.",
+                question: "When you remove these gloves after disposing the vomit, which moment applies?",
+                correct: 3,
+                explanation: "Moment 3 is correct. Vomit is a body fluid. After exposure risk to body fluids (blood, vomit, urine, feces, wound drainage), Moment 3 requires hand hygiene even after removing gloves.",
+                wrongExplanation: "While you did touch the patient's belongings (basin), the body fluid exposure makes this Moment 3, not Moment 5."
+            },
+            {
+                text: "You're about to insert a urinary catheter into a patient. You've washed your hands and put on sterile gloves. Now you're opening the sterile catheter kit.",
+                question: "Which moment did you just perform when you washed your hands?",
+                correct: 2,
+                explanation: "Moment 2 is correct. Inserting a catheter is an aseptic/clean procedure that enters the patient's body at a sterile site (urethra). Before any aseptic procedure, Moment 2 requires hand hygiene to protect the patient from infection.",
+                wrongExplanation: "Though you'll touch the patient, Moment 1 isn't specific enough. This is an aseptic procedure requiring sterile technique, making it Moment 2."
+            },
+            {
+                text: "You raise the side rails on Ms. Sara's bed for safety. You didn't touch Ms. Sara herself, only the metal bed rails.",
+                question: "Which hand hygiene moment applies now?",
+                correct: 5,
+                explanation: "Moment 5 is correct. Bed rails are patient surroundings (objects near the patient). After touching patient surroundings without touching the patient directly, Moment 5 applies to protect you and the environment.",
+                wrongExplanation: "Moment 4 requires direct contact with the patient's body. Since you only touched equipment near the patient, this is Moment 5."
+            },
+            {
+                text: "A patient needs an injection. You've gathered the syringe and medication. You're about to clean the injection site on the patient's arm with an alcohol swab.",
+                question: "Before touching the patient's arm, which moment requires hand hygiene?",
+                correct: 2,
+                explanation: "Moment 2 is correct. Although you'll touch the patient (which might suggest Moment 1), giving an injection is an aseptic procedure - you're breaking the skin with a needle. Aseptic procedures always require Moment 2.",
+                wrongExplanation: "This could seem like Moment 1, but the aseptic nature of the procedure (breaking skin, risk of infection) makes it specifically Moment 2."
+            },
+            {
+                text: "You're drawing blood from a patient. You insert the needle, fill three tubes, remove the needle, apply pressure with gauze, and dispose of the needle in the sharps container. Your gloves have a tiny blood spot.",
+                question: "When you remove your gloves, which moment applies?",
+                correct: 3,
+                explanation: "Moment 3 is correct. You had body fluid exposure (blood on gloves, contact with blood during the draw). After risk of exposure to body fluids, Moment 3 requires hand hygiene to protect yourself.",
+                wrongExplanation: "While Moment 4 also applies (you touched the patient), the presence of blood makes Moment 3 the priority concern."
+            },
+            {
+                text: "You helped Mr. Khalid walk from his bed to the bathroom, holding his arm for support. He's now inside the bathroom using the toilet independently while you wait outside. He calls out that he's finished and needs help walking back to bed.",
+                question: "Before you re-enter the bathroom to help him walk back, which moment applies?",
+                correct: 1,
+                explanation: "Moment 1 is correct. You're about to START a NEW patient contact (helping him walk back to bed). Each new episode of patient contact requires fresh hand hygiene via Moment 1, even though you helped him earlier.",
+                wrongExplanation: "Moment 4 was completed after the FIRST walk to bathroom. This is a completely NEW contact requiring Moment 1 before touching him again."
+            },
+            {
+                text: "You're preparing to change a wound dressing on a patient's surgical incision. You've gathered sterile gauze, tape, and gloves. The old dressing is still on.",
+                question: "Before removing the old dressing, which moment requires hand hygiene?",
+                correct: 2,
+                explanation: "Moment 2 is correct. Wound care is an aseptic procedure - you're accessing a site vulnerable to infection (the surgical incision). Before any aseptic procedure, Moment 2 requires hand hygiene.",
+                wrongExplanation: "Though you'll touch the patient (Moment 1), the aseptic nature of wound care specifically requires Moment 2 to prevent introducing infection to the wound."
+            },
+            {
+                text: "You just adjusted the IV drip rate by turning the dial on the IV tubing. You didn't touch the patient or the insertion site, only the tubing and pump controls.",
+                question: "Which hand hygiene moment applies?",
+                correct: 5,
+                explanation: "Moment 5 is correct. IV tubing and pump controls are patient surroundings/equipment. After touching patient surroundings (without touching the patient directly), Moment 5 applies.",
+                wrongExplanation: "Moment 4 requires direct contact with the patient's body. Since you only touched equipment, this is Moment 5."
+            },
+            {
+                text: "A patient with diarrhea used a bedpan. You're wearing gloves. You carry the bedpan to the bathroom, empty it into the toilet, rinse it, and are about to remove your gloves.",
+                question: "When removing these gloves, which moment is most important?",
+                correct: 3,
+                explanation: "Moment 3 is correct. Diarrhea/feces is a body fluid. Moment 3 specifically addresses hand hygiene after risk of exposure to body fluids, secretions, or excretions. This is the priority here.",
+                wrongExplanation: "While Moment 5 could apply (you touched the bedpan), the body fluid exposure makes Moment 3 the critical moment for preventing disease transmission."
+            },
+            {
+                text: "You need to examine a patient's mouth and throat because they're complaining of a sore throat. You haven't touched them yet.",
+                question: "Before touching the patient's face to examine their throat, which moment applies?",
+                correct: 1,
+                explanation: "Moment 1 is correct. Before any contact with a patient (even just an examination), Moment 1 requires hand hygiene to protect the patient from germs on your hands.",
+                wrongExplanation: "Though you're examining a mucous membrane (which is body fluid risk), the hand hygiene happens BEFORE the procedure, making this Moment 1, not Moment 3."
+            },
+            {
+                text: "You're teaching a patient exercises. You demonstrate leg lifts and ask them to copy you. You then gently guide their leg to show the correct angle, touching their leg through the blanket.",
+                question: "After this teaching session ends, which moment applies?",
+                correct: 4,
+                explanation: "Moment 4 is correct. You had physical contact with the patient (touched their leg, even through the blanket). After touching a patient, Moment 4 requires hand hygiene.",
+                wrongExplanation: "Moment 5 would apply if you only touched the blanket without the patient under it. Since the patient's leg was there, this is Moment 4."
+            },
+            {
+                text: "You're about to start an IV line. You've washed your hands, put on gloves, cleaned the insertion site, and are now picking up the IV catheter to insert it into the vein.",
+                question: "The hand hygiene you performed before putting on gloves was which moment?",
+                correct: 2,
+                explanation: "Moment 2 is correct. Starting an IV is an aseptic procedure - you're inserting a device into the patient's vein, creating a direct pathway for infection. Aseptic procedures require Moment 2.",
+                wrongExplanation: "While you're about to touch the patient (Moment 1), the aseptic/invasive nature of IV insertion specifically requires Moment 2."
+            },
+            {
+                text: "You deliver a meal tray to Room 405. You place it on the patient's bedside table. The patient is sleeping and you don't disturb them or touch them.",
+                question: "Before leaving the room, which moment applies?",
+                correct: 5,
+                explanation: "Moment 5 is correct. The bedside table is a patient surrounding. You touched patient surroundings (the table) without touching the patient. Moment 5 requires hand hygiene before leaving the patient zone.",
+                wrongExplanation: "Moment 1 applies when entering/before contact. Since you're leaving and only touched surfaces, this is Moment 5, not Moment 1 or 4."
+            },
+            {
+                text: "A patient's wound dressing has soaked through with blood and drainage. You need to change it. You put on gloves, remove the old dressing (which is wet with drainage), and dispose of it. Now you need to remove your gloves.",
+                question: "When you remove these gloves, which moment is priority?",
+                correct: 3,
+                explanation: "Moment 3 is correct. The dressing was soaked with blood and wound drainage (body fluids). After exposure risk to body fluids, Moment 3 is the priority to protect yourself from infection.",
+                wrongExplanation: "Though you also touched the patient (Moment 4), the significant body fluid exposure makes Moment 3 the critical priority here."
+            },
+            {
+                text: "You need to give a patient eye drops. You approach the patient's bed and are about to tilt their head back to instill the drops.",
+                question: "Before touching the patient's head, which moment applies?",
+                correct: 1,
+                explanation: "Moment 1 is correct. Before any contact with a patient, even for a simple procedure like eye drops, Moment 1 requires hand hygiene to protect the patient.",
+                wrongExplanation: "Eye drops aren't an aseptic procedure in the same way surgery is. This is simply before patient contact, making it Moment 1."
+            },
+            {
+                text: "You're interviewing a patient at their bedside. You pull up a chair and sit down, writing notes on a clipboard. You don't touch the patient at all during the 10-minute conversation.",
+                question: "After the interview, as you stand up from the chair, which moment applies?",
+                correct: 5,
+                explanation: "Moment 5 is correct. You touched patient surroundings (the chair in the patient zone) but had no direct patient contact. Moment 5 applies when touching surroundings without touching the patient.",
+                wrongExplanation: "Since you never touched the patient directly, Moment 4 doesn't apply. This is Moment 5 for touching objects in the patient zone."
+            },
+            {
+                text: "A patient is coughing heavily. You need to help them use a nebulizer breathing treatment. The medication is already prepared in the nebulizer cup.",
+                question: "Before placing the nebulizer mask on the patient's face, which moment applies?",
+                correct: 1,
+                explanation: "Moment 1 is correct. You're about to have contact with the patient (placing mask on face). Before touching a patient, Moment 1 requires hand hygiene.",
+                wrongExplanation: "While Moment 3 might seem right because of coughing/respiratory secretions, that applies AFTER exposure. This is BEFORE contact, so it's Moment 1."
+            },
+            {
+                text: "You're emptying a urinary catheter bag that's attached to a patient's bed. The bag contains 400ml of urine. You're wearing gloves. You carefully pour the urine into a measuring container without splashing.",
+                question: "After emptying the bag and before removing your gloves, which moment applies?",
+                correct: 3,
+                explanation: "Moment 3 is correct. Urine is a body fluid. Even though you were careful and wore gloves, Moment 3 applies after any risk of exposure to body fluids, secretions, or excretions.",
+                wrongExplanation: "Moment 5 could seem right (touching catheter equipment), but the presence of body fluid (urine) makes Moment 3 the specific requirement."
+            }
+        ];
+
+        const moments = [
+            { num: 1, text: "Moment 1: Before touching a patient" },
+            { num: 2, text: "Moment 2: Before clean/aseptic procedure" },
+            { num: 3, text: "Moment 3: After body fluid exposure risk" },
+            { num: 4, text: "Moment 4: After touching a patient" },
+            { num: 5, text: "Moment 5: After touching patient surroundings" }
+        ];
+
+        let team1Name = '';
+        let team2Name = '';
+        let team1Score = 0;
+        let team2Score = 0;
+        let currentTeam = 1;
+        let currentScenarioIndex = 0;
+        let answered = false;
+        let timerInterval = null;
+        let timeLeft = 30;
+
+        // HOME PAGE SETUP
+        const team1Input = document.getElementById('team1Name');
+        const team2Input = document.getElementById('team2Name');
+        const startButton = document.getElementById('startButton');
+
+        function checkTeamNames() {
+            if (team1Input.value.trim() && team2Input.value.trim()) {
+                startButton.disabled = false;
+            } else {
+                startButton.disabled = true;
+            }
+        }
+
+        team1Input.addEventListener('input', checkTeamNames);
+        team2Input.addEventListener('input', checkTeamNames);
+
+        startButton.addEventListener('click', startGame);
+
+        function startGame() {
+            team1Name = team1Input.value.trim();
+            team2Name = team2Input.value.trim();
+            
+            document.getElementById('team1NameDisplay').textContent = team1Name;
+            document.getElementById('team2NameDisplay').textContent = team2Name;
+            
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('gamePage').classList.add('active');
+            
+            loadScenario();
+            startTimer();
+        }
+
+        function startTimer() {
+            timeLeft = 30;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = timeLeft;
+            
+            timerEl.classList.remove('warning', 'danger');
+            if (timeLeft <= 5) {
+                timerEl.classList.add('danger');
+            } else if (timeLeft <= 10) {
+                timerEl.classList.add('warning');
+            }
+        }
+
+        function handleTimeout() {
+            if (!answered) {
+                answered = true;
+                const allButtons = document.querySelectorAll('.moment-button');
+                allButtons.forEach(btn => btn.style.pointerEvents = 'none');
+                
+                showFeedback(false, scenarios[currentScenarioIndex].explanation, 
+                    "Time's up! No points awarded.");
+                
+                document.getElementById('nextButton').classList.add('show');
+            }
+        }
+
+        function updateTurnIndicator() {
+            const indicator = document.getElementById('turnIndicator');
+            indicator.textContent = currentTeam === 1 ? `${team1Name}'s Turn` : `${team2Name}'s Turn`;
+        }
+
+        function loadScenario() {
+            answered = false;
+            const scenario = scenarios[currentScenarioIndex];
+            
+            document.getElementById('scenarioNumber').textContent = `Scenario ${currentScenarioIndex + 1}`;
+            document.getElementById('scenarioText').textContent = scenario.text;
+            document.getElementById('questionText').textContent = scenario.question;
+            document.getElementById('questionCounter').textContent = `Question ${currentScenarioIndex + 1} of 20`;
+            
+            updateTurnIndicator();
+            
+            const progressPercent = ((currentScenarioIndex) / scenarios.length) * 100;
+            document.getElementById('progressFill').style.width = progressPercent + '%';
+
+            const momentsGrid = document.getElementById('momentsGrid');
+            momentsGrid.innerHTML = '';
+
+            moments.forEach(moment => {
+                const button = document.createElement('button');
+                button.className = 'moment-button';
+                button.innerHTML = `
+                    <span class="moment-number">${moment.num}</span>
+                    <span class="moment-text">${moment.text}</span>
+                `;
+                button.onclick = () => checkAnswer(moment.num, button);
+                momentsGrid.appendChild(button);
+            });
+
+            document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+            document.getElementById('nextButton').classList.remove('show');
+            
+            startTimer();
+        }
+
+        function checkAnswer(selected, button) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timerInterval);
+
+            const scenario = scenarios[currentScenarioIndex];
+            const isCorrect = selected === scenario.correct;
+
+            const allButtons = document.querySelectorAll('.moment-button');
+            allButtons.forEach(btn => btn.style.pointerEvents = 'none');
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                
+                if (currentTeam === 1) {
+                    team1Score++;
+                    document.getElementById('team1Score').textContent = team1Score;
+                } else {
+                    team2Score++;
+                    document.getElementById('team2Score').textContent = team2Score;
+                }
+                
+                showFeedback(true, scenario.explanation);
+            } else {
+                button.classList.add('incorrect');
+                
+                allButtons.forEach((btn, index) => {
+                    if (moments[index].num === scenario.correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+                
+                showFeedback(false, scenario.explanation, scenario.wrongExplanation);
+            }
+
+            document.getElementById('nextButton').classList.add('show');
+        }
+
+        function showFeedback(correct, explanation, wrongExplanation = '') {
+            const feedback = document.getElementById('feedback');
+            const title = document.getElementById('feedbackTitle');
+            const text = document.getElementById('feedbackText');
+
+            if (correct) {
+                feedback.className = 'feedback show correct';
+                title.textContent = `✅ Correct! +1 Point for ${currentTeam === 1 ? team1Name : team2Name}`;
+                text.innerHTML = explanation;
+            } else {
+                feedback.className = 'feedback show incorrect';
+                title.textContent = '❌ Incorrect - No Points';
+                text.innerHTML = `<strong>Why this is the correct answer:</strong><br>${explanation}` +
+                    (wrongExplanation ? `<div class="why-wrong"><strong>Common mistake:</strong> ${wrongExplanation}</div>` : '');
+            }
+        }
+
+        document.getElementById('nextButton').onclick = function() {
+            currentScenarioIndex++;
+            currentTeam = currentTeam === 1 ? 2 : 1;
+            
+            if (currentScenarioIndex < scenarios.length) {
+                loadScenario();
+            } else {
+                showWinner();
+            }
+        };
+
+        function showWinner() {
+            clearInterval(timerInterval);
+            document.getElementById('gamePage').classList.remove('active');
+            document.getElementById('winnerPage').classList.add('active');
+            
+            const winnerPage = document.getElementById('winnerPage');
+            const trophy = document.getElementById('trophyEmoji');
+            const announcement = document.getElementById('winnerAnnouncement');
+            const teamName = document.getElementById('winnerTeamName');
+            const scores = document.getElementById('finalScoreDisplay');
+            
+            if (team1Score > team2Score) {
+                trophy.textContent = '🏆';
+                announcement.textContent = 'Champion!';
+                teamName.textContent = team1Name;
+                teamName.className = 'winner-team team1-wins';
+                scores.textContent = `${team1Name}: ${team1Score} | ${team2Name}: ${team2Score}`;
+            } else if (team2Score > team1Score) {
+                trophy.textContent = '🏆';
+                announcement.textContent = 'Champion!';
+                teamName.textContent = team2Name;
+                teamName.className = 'winner-team team2-wins';
+                scores.textContent = `${team2Name}: ${team2Score} | ${team1Name}: ${team1Score}`;
+            } else {
+                trophy.textContent = '🤝';
+                announcement.textContent = "It's a Tie!";
+                teamName.textContent = 'Both Teams Win!';
+                teamName.className = 'winner-team';
+                teamName.style.color = '#ff9800';
+                scores.textContent = `${team1Name}: ${team1Score} | ${team2Name}: ${team2Score}`;
+            }
+        }
+    </script>
+</body>
+</html>
